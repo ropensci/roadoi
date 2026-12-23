@@ -188,7 +188,7 @@ oadoi_fetch_ <- function(doi = NULL, email = NULL) {
     oadoi_baseurl(),
     query = list(email = email),
     path = c(oadoi_api_version(),
-      gsub("[[:space:]]", "", doi))
+      strip_wsp_dois(doi))
   )
   # Call Unpaywall Data API
   resp <- httr::RETRY("GET", u, ua,  httr::timeout(5))

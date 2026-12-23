@@ -40,12 +40,29 @@ email_regex <-
     "^[_a-zA-Z0-9-]+(\\.[_a-zA-Z0-9-]+)*@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*(\\.[a-zA-Z]{2,4})$"
     # nolint end
 
+#' White space regex
+#'
+#' Matches ASCII whitespace, Unicode separators, and format/control characters
+#' such as non-breaking spaces and zero-width spaces.
+#'
+#' @noRd
+wsp_regex <- function() {
+  "[\\s\\p{Z}\\p{C}]"
+}
+
 #' White space check
 #'
 #' @noRd
 check_wsp_dois <- function(x) {
-  wsp_doi <- x[grepl("[[:space:]]", x)]
-  if (length(wsp_doi != 0))
-    message(
-      paste("Removed white space character(s) from:", wsp_doi))
-    }
+  wsp_doi <- x[grepl(wsp_regex(), x, perl = TRUE)]
+  if (length(wsp_doi) != 0) {
+    message(paste("Removed white space character(s) from:", wsp_doi))
+  }
+}
+
+#' Strip white space characters from DOIs
+#'
+#' @noRd
+strip_wsp_dois <- function(x) {
+  gsub(wsp_regex(), "", x, perl = TRUE)
+}
