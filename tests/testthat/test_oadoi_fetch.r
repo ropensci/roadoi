@@ -98,3 +98,49 @@ test_that("oadoi_fetch removes all types of whitespace", {
   )
   expect_equal(nrow(a), 3)
 })
+
+test_that("oadoi_fetch removes non-standard whitespace", {
+  skip_on_cran()
+  dois <- c(
+    "10.1177/\u00A00042098012452322",
+    "10.1038/ng.3260\u200B",
+    "\uFEFF10.7717/\u202Fpeerj.2323"
+  )
+  a <- expect_message(
+    oadoi_fetch(dois, email = "najko.jahn@gmail.com")
+  )
+  expect_equal(nrow(a), 3)
+  expect_equal(
+    a$doi,
+    c("10.1177/0042098012452322", "10.1038/ng.3260", "10.7717/peerj.2323")
+  )
+})
+
+test_that("non-standard whitespace helpers detect and strip Unicode spaces", {
+  dirty <- c(
+    "10.1177/\u00A00042098012452322",
+    "10.1038/ng.3260\u200B",
+    "10.7717/\u2007peerj.2323\u202F",
+    "\uFEFF10.1016/j.aim.2009.06.008\u0085"
+  )
+  expect_equal(
+    strip_wsp_dois(dirty),
+    c(
+      "10.1177/0042098012452322",
+      "10.1038/ng.3260",
+      "10.7717/peerj.2323",
+      "10.1016/j.aim.2009.06.008"
+    )
+  )
+  for (d in dirty) {
+    expect_message(
+      check_wsp_dois(d),
+      "Removed white space character\\(s\\) from:"
+    )
+  }
+  expect_silent(check_wsp_dois("10.1177/0042098012452322"))
+  expect_equal(
+    strip_wsp_dois("10.1177/0042098012452322"),
+    "10.1177/0042098012452322"
+  )
+})
